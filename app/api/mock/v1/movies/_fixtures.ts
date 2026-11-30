@@ -1,7 +1,13 @@
 // app/api/mock/v1/movies/_fixtures.ts
 import { NextResponse } from 'next/server';
 import type { Movie } from '~/types/movie';
-import type { MovieDetails, MovieVideo } from '~/lib/api';
+import type { MovieDetails, MovieVideo, TvShow } from '~/lib/api';
+
+export interface TvShowDetails extends TvShow {
+  numberOfSeasons: number | null;
+  tagline: string | null;
+  genres: string[];
+}
 
 export function problemResponse(status: number, title: string, detail: string) {
   return NextResponse.json(
@@ -68,6 +74,32 @@ export const SEARCH_CATALOG: Movie[] = Array.from({ length: 45 }, (_, idx) => {
   };
 });
 
+export const TV_CATALOG: TvShow[] = Array.from({ length: 45 }, (_, idx) => {
+  const num = idx + 1;
+  return {
+    id: 5000 + num,
+    title: `Mock TV Series #${num}`,
+    name: `Mock TV Series #${num}`,
+    overview: `Deterministic mock series entry ${num} for search and detail testing.`,
+    posterPath: num % 5 === 0 ? null : `/mock-tv-poster-${num}.jpg`,
+    backdropPath: num % 7 === 0 ? null : `/mock-tv-backdrop-${num}.jpg`,
+    voteAverage: Number((6 + (num % 39) / 10).toFixed(1)),
+    releaseDate: '2023-09-10',
+    firstAirDate: '2023-09-10',
+  };
+});
+
+const SEARCH_DETAILS_ENTRIES: Array<[number, MovieDetails]> =
+  SEARCH_CATALOG.map((movie, idx) => [
+    movie.id,
+    {
+      ...movie,
+      runtime: 95 + (idx % 45),
+      tagline: `Mock tagline for ${movie.title}.`,
+      genres: idx % 2 === 0 ? ['Action', 'Adventure'] : ['Drama', 'Thriller'],
+    },
+  ]);
+
 export const MOVIE_DETAILS_BY_ID: Record<number, MovieDetails> = {
   268: {
     ...TRENDING_MOVIES[0],
@@ -87,7 +119,24 @@ export const MOVIE_DETAILS_BY_ID: Record<number, MovieDetails> = {
     tagline: 'Welcome to a world without rules.',
     genres: ['Drama', 'Action', 'Crime', 'Thriller'],
   },
+  ...Object.fromEntries(SEARCH_DETAILS_ENTRIES),
 };
+
+const SEARCH_VIDEO_ENTRIES: Array<[number, MovieVideo[]]> = SEARCH_CATALOG.map(
+  (movie, idx) => [
+    movie.id,
+    idx % 3 === 0
+      ? [
+          {
+            key: 'dgC9Q0uhX70',
+            name: `${movie.title} — Official Trailer`,
+            site: 'YouTube',
+            type: 'Trailer',
+          },
+        ]
+      : [],
+  ],
+);
 
 export const MOVIE_VIDEOS_BY_ID: Record<number, MovieVideo[]> = {
   268: [
@@ -106,6 +155,50 @@ export const MOVIE_VIDEOS_BY_ID: Record<number, MovieVideo[]> = {
       type: 'Trailer',
     },
   ],
-  // ID 155 intentionally omitted or set to [] to test "no videos"
+  // ID 155 set to [] to test "no videos"
   155: [],
+  ...Object.fromEntries(SEARCH_VIDEO_ENTRIES),
 };
+
+const TV_DETAILS_ENTRIES: Array<[number, TvShowDetails]> = TV_CATALOG.map(
+  (show, idx) => {
+    const label = show.name ?? show.title ?? `Series #${idx + 1}`;
+    return [
+      show.id,
+      {
+        ...show,
+        numberOfSeasons: 1 + (idx % 6),
+        tagline: `Mock series tagline for ${label}.`,
+        genres:
+          idx % 2 === 0
+            ? ['Drama', 'Mystery']
+            : ['Sci-Fi & Fantasy', 'Action & Adventure'],
+      },
+    ];
+  },
+);
+
+export const TV_DETAILS_BY_ID: Record<number, TvShowDetails> =
+  Object.fromEntries(TV_DETAILS_ENTRIES);
+
+const TV_VIDEO_ENTRIES: Array<[number, MovieVideo[]]> = TV_CATALOG.map(
+  (show, idx) => {
+    const label = show.name ?? show.title ?? `Series #${idx + 1}`;
+    return [
+      show.id,
+      idx % 2 === 0
+        ? [
+            {
+              key: 'dgC9Q0uhX70',
+              name: `${label} — Official Trailer`,
+              site: 'YouTube',
+              type: 'Trailer',
+            },
+          ]
+        : [],
+    ];
+  },
+);
+
+export const TV_VIDEOS_BY_ID: Record<number, MovieVideo[]> =
+  Object.fromEntries(TV_VIDEO_ENTRIES);

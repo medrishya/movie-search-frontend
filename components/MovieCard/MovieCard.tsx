@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { tv } from 'tailwind-variants';
@@ -19,31 +22,42 @@ const { base, posterWrapper, body, title, link, meta } = card();
 
 export interface MovieCardProps {
   movie: Movie;
+  href?: string;
 }
 
-export function MovieCard({ movie }: MovieCardProps) {
+export function MovieCard({ movie, href }: MovieCardProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
   const year = movie.releaseDate ? movie.releaseDate.slice(0, 4) : null;
+  const targetHref = href ?? `/movies/${movie.id}`;
+  const posterSrc = movie.posterPath
+    ? `https://image.tmdb.org/t/p/w342${movie.posterPath}`
+    : null;
+  const showImage = Boolean(posterSrc) && failedSrc !== posterSrc;
 
   return (
     <article className={base()}>
       <div className={posterWrapper()}>
-        {movie.posterPath ? (
+        {showImage && posterSrc ? (
           <Image
-            src={`https://image.tmdb.org/t/p/w342${movie.posterPath}`}
+            src={posterSrc}
             alt={movie.title}
             fill
             sizes="(min-width: 1024px) 200px, 45vw"
             className="object-cover"
+            onError={() => {
+              setFailedSrc(posterSrc);
+            }}
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-muted">
+          <div className="flex h-full items-center justify-center p-2 text-center text-xs text-muted">
             No poster
           </div>
         )}
       </div>
       <div className={body()}>
         <h3 className={title()}>
-          <Link href={`/movies/${movie.id}`} className={link()}>
+          <Link href={targetHref} className={link()}>
             {movie.title}
           </Link>
         </h3>
