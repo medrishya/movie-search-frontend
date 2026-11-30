@@ -1,6 +1,6 @@
 // app/api/mock/v1/movies/[id]/videos/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { MOVIE_VIDEOS_BY_ID, problemResponse } from '../_fixtures';
+import { MOVIE_VIDEOS_BY_ID, problemResponse } from '../../_fixtures';
 
 export async function GET(
   _request: NextRequest,
