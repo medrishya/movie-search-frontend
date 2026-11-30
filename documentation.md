@@ -25,3 +25,19 @@ Set `NEXT_PUBLIC_API_BASE_URL` in `.env.local`:
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api/mock/v1
 ```
+
+## Technical Decisions & Rationale
+
+- Single Search Entrypoint (type=movie|tv): SearchBar calls /api/movies/search with type, keeping client state and caching in one place while delegating to movie or TV helpers on the server.
+
+- Dynamic href in TrendingGrid and MovieCard: TrendingGrid accepts mediaType and passes href (/tv/[id] or /movies/[id]) to MovieCard so series results open series detail pages.
+
+- URL-Scoped Image Fallback (failedSrc): Comparing failedSrc !== posterSrc ensures a broken image on one card or page does not block valid posters on subsequent results, and wrapping <Image> in MoviePosterImage lets server detail pages handle onError cleanly.
+
+## Assumptions, Trade-Offs & Limitations
+
+- Assumptions: NEXT_PUBLIC_API_BASE_URL points to the mock API locally, and 404 or non-numeric IDs should render notFound().
+
+- Trade-Offs: A lightweight in-component Map cache was chosen over an external query library to keep dependencies minimal, and TV items are normalized to the card shape in SearchBar so MovieCard and TrendingGrid can be shared.
+
+- Limitations: Uses local mock fixtures (IDs 1001–1045 for movie search, 5001–5045 for TV series, and sample YouTube keys) rather than a live TMDB API key; mock poster paths like /mock-tv-poster-1.jpg are expected to fail on image.tmdb.org and fall back to "No poster".
